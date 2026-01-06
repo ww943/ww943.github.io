@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的专属聊天AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 600px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .chat-container h1 {
+            background-color: #4169E1;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 20px;
+        }
+
+        .chat-messages {
+            height: 500px;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 8px;
+            max-width: 70%;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .user-message {
+            background-color: #4169E1;
+            color: white;
+            margin-left: auto;
+        }
+
+        .ai-message {
+            background-color: #e9ecef;
+            color: #333;
+            margin-right: auto;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            background-color: white;
+            border-top: 1px solid #eee;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        .chat-input button {
+            padding: 10px 20px;
+            background-color: #4169E1;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .chat-input button:hover {
+            background-color: #3058c9;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <h1>🤖 专属聊天AI</h1>
+        <!-- 聊天记录显示区 -->
+        <div class="chat-messages" id="chatMessages"></div>
+        <!-- 消息输入区 -->
+        <div class="chat-input">
+            <input type="text" id="userInput" placeholder="请输入你想说的话...">
+            <button onclick="sendMessage()">发送</button>
+        </div>
+    </div>
+
+    <script>
+        // ✅ 离线聊天规则（纯前端实现，无需后端）
+        const chatRules = {
+            "你好|哈喽|嗨": "你好呀！很高兴和你聊天～",
+            "名字|叫什么": "我是你亲手做的HTML聊天AI～",
+            "编程|代码": "多写多试错，编程一定会越来越厉害！",
+            "STM32|嵌入式": "STM32嵌入式超有意思，你肯定很擅长～",
+            "MATLAB|仿真": "MATLAB做仿真太方便啦！",
+            "再见|拜拜": "拜拜～ 下次再聊哦～"
+        };
+        const defaultReply = "哎呀，我还没学会这个问题呢，换个话题试试吧😜";
+
+        // 获取AI回复（纯前端关键词匹配）
+        function getAiReply(userInput) {
+            userInput = userInput.trim();
+            if (!userInput) return "你还没输入内容呢～";
+            // 简单关键词匹配（无需jieba，纯JS实现）
+            for (let [keywords, reply] of Object.entries(chatRules)) {
+                if (keywords.split("|").some(key => userInput.includes(key))) {
+                    return reply;
+                }
+            }
+            return defaultReply;
+        }
+
+        // 发送消息函数
+        function sendMessage() {
+            const userInput = document.getElementById('userInput');
+            const message = userInput.value.trim();
+            const chatMessages = document.getElementById('chatMessages');
+
+            if (!message) return;
+
+            // 显示用户消息
+            chatMessages.innerHTML += `<div class="message user-message">👨‍💻 你：${message}</div>`;
+            userInput.value = "";  // 清空输入框
+
+            // 获取并显示AI回复
+            const aiReply = getAiReply(message);
+            chatMessages.innerHTML += `<div class="message ai-message">🤖 AI：${aiReply}</div>`;
+
+            // 滚动到最底部
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // 回车发送消息
+        document.getElementById('userInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
